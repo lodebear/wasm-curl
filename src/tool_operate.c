@@ -2529,8 +2529,11 @@ CURLcode operate(int argc, argv_item_t argv[])
   if((argc == 1) ||
      (first_arg && strncmp(first_arg, "-q", 2) &&
       strcmp(first_arg, "--disable"))) {
+#ifndef __wasi__ /* the home directory of a sandbox can hold downloaded files:
+                    read only a file that -K names */
     if(!parseconfig(NULL, CONFIG_MAX_LEVELS, &curlrc_path))
       found_curlrc = TRUE;
+#endif
 
     /* If we had no arguments then make sure a URL was specified in .curlrc */
     if((argc < 2) && (!global->first->url_list)) {
