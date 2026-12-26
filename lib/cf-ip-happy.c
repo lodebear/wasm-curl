@@ -726,6 +726,10 @@ static CURLcode is_connected(struct Curl_cfilter *cf,
           proxy_peer ? proxy_peer->hostname : "",
           proxy_peer ? " " : "",
           Curl_pgrs_since_ms(data, NULL, TIMER_STARTSINGLE),
+#ifdef __wasi__ /* the host refused the address: do not blame the server */
+          result == CURLE_COULDNT_CONNECT &&
+          data->state.os_errno == SOCKEACCES ? "Network access denied" :
+#endif
           curl_easy_strerror(result));
 
 #ifdef SOCKETIMEDOUT

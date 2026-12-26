@@ -100,6 +100,11 @@ struct Curl_addrinfo *Curl_sync_getaddrinfo(struct Curl_easy *data,
 
   error = Curl_getaddrinfo_ex(hostname, sbufptr, &hints, &res);
   if(error) {
+#ifdef __wasi__ /* the host refused the name: do not call it unknown */
+    if(error == EAI_SYSTEM && SOCKERRNO == SOCKEACCES)
+      failf(data, "Could not resolve: %s:%d (network access denied)",
+            hostname, port);
+#endif
     infof(data, "getaddrinfo(3) failed for %s:%d", hostname, port);
     return NULL;
   }
