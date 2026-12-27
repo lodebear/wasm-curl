@@ -1858,6 +1858,16 @@ static bool cf_socket_conn_is_alive(struct Curl_cfilter *cf,
     return FALSE;
   }
 
+#ifdef __wasi__ /* a host can report a socket readable once more after a read
+                   has emptied it: look for real input */
+  {
+    char c;
+    /* !checksrc! disable BANNEDFUNC 1 */
+    if((recv(ctx->sock, &c, 1, MSG_PEEK) < 0) && SOCK_EAGAIN(SOCKERRNO))
+      return TRUE;
+  }
+#endif
+
   CURL_TRC_CF(data, cf, "is_alive: valid events, looks alive");
   *input_pending = TRUE;
   return TRUE;

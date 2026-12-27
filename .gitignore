@@ -69,3 +69,8 @@ scripts/curl.fish
 tests/string
 tests/config
 tests/ech-log/
+
+# WASI build (build-curl-wasi.sh, deps/build-deps-wasi.sh)
+/build-wasip2/
+/deps/src/
+/deps/wasi/

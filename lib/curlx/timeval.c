@@ -91,6 +91,9 @@ void curlx_pnow(struct curltime *pnow)
 #endif
     (clock_gettime(CLOCK_MONOTONIC, &tsnow) == 0)) {
     pnow->tv_sec = tsnow.tv_sec;
+#ifdef __wasi__ /* the clock of a guest starts at 0, but 0 means "not set" */
+    pnow->tv_sec++;
+#endif
     pnow->tv_usec = (int)(tsnow.tv_nsec / 1000);
   }
   /*
